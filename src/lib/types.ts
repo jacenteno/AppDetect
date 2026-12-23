@@ -28,6 +28,7 @@ export interface AnalyzeResponse {
 
 export interface ScoreTone {
   label: string;
+  advice: string;
   stroke: string;
   fill: string;
   glow: string;
@@ -36,45 +37,55 @@ export interface ScoreTone {
   borderClass: string;
   textClass: string;
   bgClass: string;
+  barClass: string;
 }
 
 export function getScoreTone(score: number): ScoreTone {
   if (score >= 85) {
     return {
       label: "Óptimo",
+      advice: "Mejor apariencia externa · Ideal para llevar",
       stroke: "#34f5a3",
       fill: "rgba(52, 245, 163, 0.14)",
       glow: "rgba(52, 245, 163, 0.55)",
-      badgeBg: "rgba(6, 36, 24, 0.88)",
+      badgeBg: "rgba(6, 36, 24, 0.9)",
       badgeText: "#6efcc0",
       borderClass: "border-emerald-400/50",
       textClass: "text-emerald-300",
       bgClass: "bg-emerald-500/15",
+      barClass: "bg-emerald-400",
     };
   }
   if (score >= 70) {
     return {
-      label: "Aceptable",
+      label: "Bueno",
+      advice: "Buen estado general · Consumir pronto",
       stroke: "#facc15",
       fill: "rgba(250, 204, 21, 0.13)",
       glow: "rgba(250, 204, 21, 0.45)",
-      badgeBg: "rgba(42, 34, 6, 0.88)",
+      badgeBg: "rgba(42, 34, 6, 0.9)",
       badgeText: "#fde047",
       borderClass: "border-yellow-400/50",
       textClass: "text-yellow-300",
       bgClass: "bg-yellow-500/15",
+      barClass: "bg-yellow-400",
     };
   }
   return {
-    label: "Regular",
+    label: score >= 45 ? "Maduro" : "Con daño",
+    advice:
+      score >= 45
+        ? "Marcas o madurez avanzada · Consumir hoy o revisar"
+        : "Manchas oscuras o deterioro visible · Evitar o revisar",
     stroke: "#fb923c",
     fill: "rgba(251, 146, 60, 0.14)",
     glow: "rgba(251, 146, 60, 0.45)",
-    badgeBg: "rgba(46, 20, 6, 0.88)",
+    badgeBg: "rgba(46, 20, 6, 0.9)",
     badgeText: "#fdba74",
     borderClass: "border-orange-400/50",
     textClass: "text-orange-300",
     bgClass: "bg-orange-500/15",
+    barClass: "bg-orange-400",
   };
 }
 

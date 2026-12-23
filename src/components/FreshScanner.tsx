@@ -471,11 +471,11 @@ export function FreshScanner() {
 
         {/* Inspect-in-Hand / Selected Item Visual Cues Card */}
         {inspectOpen && activeInspectItem && (
-          <div className="absolute inset-x-3 bottom-44 z-30 mx-auto max-w-md">
+          <div className="absolute inset-x-3 bottom-48 z-30 mx-auto max-w-md">
             {(() => {
               const tone = getScoreTone(activeInspectItem.score);
               return (
-                <div className="rounded-3xl border border-white/15 bg-zinc-950/80 p-4 shadow-2xl backdrop-blur-xl">
+                <div className="rounded-3xl border border-white/15 bg-zinc-950/85 p-4 shadow-2xl backdrop-blur-xl">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
@@ -483,13 +483,18 @@ export function FreshScanner() {
                           {activeInspectItem.label}
                         </span>
                         {activeInspectItem.isBest && (
-                          <span className="rounded-full border border-emerald-400/40 bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${tone.borderClass} ${tone.bgClass} ${tone.textClass}`}
+                          >
                             Mejor opción
                           </span>
                         )}
                       </div>
                       <p className="mt-0.5 text-[11px] text-zinc-400">
-                        Señales visuales detectadas
+                        Frescura visual estimada ·{" "}
+                        <span className={`font-medium ${tone.textClass}`}>
+                          {tone.label}
+                        </span>
                       </p>
                     </div>
 
@@ -510,7 +515,20 @@ export function FreshScanner() {
                     </div>
                   </div>
 
-                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                  {/* Visual Freshness Meter */}
+                  <div className="mt-2.5">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${tone.barClass}`}
+                        style={{ width: `${Math.max(4, Math.min(100, activeInspectItem.score))}%` }}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-zinc-300">
+                      {tone.advice}
+                    </p>
+                  </div>
+
+                  <ul className="mt-2.5 flex flex-wrap gap-1.5">
                     {activeInspectItem.cues.slice(0, 3).map((cue, idx) => (
                       <li
                         key={`${activeInspectItem.id}-cue-${idx}`}
@@ -529,6 +547,30 @@ export function FreshScanner() {
 
         {/* Bottom Glassmorphism Controls Dock */}
         <footer className="absolute inset-x-0 bottom-0 z-30 flex flex-col items-center px-4 pb-[max(0.9rem,env(safe-area-inset-bottom))]">
+          {/* Compact Score Meaning Legend (always clear what % means) */}
+          {activeItems.length > 0 && !inspectOpen && (
+            <div className="mb-2 flex flex-col items-center gap-1">
+              <div className="flex items-center gap-2.5 rounded-full border border-white/10 bg-zinc-950/70 px-3 py-1 text-[10px] text-zinc-200 backdrop-blur-md">
+                <span className="font-medium text-zinc-400">Frescura:</span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                  85+ Óptimo
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-yellow-400" />
+                  70–84 Bueno
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-orange-400" />
+                  &lt;70 Maduro
+                </span>
+              </div>
+              <span className="text-[10px] text-zinc-300/80">
+                Toca cualquier % para ver por qué
+              </span>
+            </div>
+          )}
+
           {/* Auto-scan / Upload / Capture / Inspect Dock */}
           <div className="flex w-full max-w-md items-center justify-between gap-2 rounded-3xl border border-white/15 bg-zinc-950/70 px-3 py-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl">
             {/* Upload Photo / Back to Camera */}

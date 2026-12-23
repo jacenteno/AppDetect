@@ -326,19 +326,19 @@ export function ScannerCanvas({
         ctx.stroke();
         ctx.restore();
 
-        // Crisp AR corner brackets
+        // Crisp AR corner brackets matching the item's score tone
         drawCornerBrackets(
           ctx,
           rect,
-          t.isBest ? "#a7f3d0" : tone.stroke,
+          tone.stroke,
           20,
           t.isBest || isSelected ? 3 : 2
         );
 
         // Label pill (best item or selected) + circular/pill score badge
         if (t.isBest) {
-          const bestText = `Mejor · ${displayScore}%`;
-          ctx.font = "600 12px var(--font-geist-sans), system-ui, sans-serif";
+          const bestText = `Mejor · ${displayScore}% ${tone.label}`;
+          ctx.font = "600 11.5px var(--font-geist-sans), system-ui, sans-serif";
           const textW = ctx.measureText(bestText).width;
           const pillW = textW + 28;
           const pillH = 26;

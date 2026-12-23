@@ -79,13 +79,22 @@ function stripDataUrlPrefix(input: string): {
 }
 
 function buildPrompt(mode: ScanMode): string {
+  const rubric = [
+    "RÚBRICA DE 'score' (0–100 = FRESCURA VISUAL EXTERNA ESTIMADA):",
+    "- 85–100 (Óptimo): piel intacta, color uniforme, sin manchas oscuras ni golpes visibles.",
+    "- 70–84 (Bueno): buen estado general, pequeñas pecas o inicio normal de madurez, apto para consumir pronto.",
+    "- 45–69 (Maduro / Regular): manchas marrones visibles, marcas superficiales o madurez avanzada.",
+    "- 0–44 (Con daño): zonas negras extensas, grietas abiertas o deterioro evidente.",
+    "Sé consistente: piezas con apariencia similar deben tener puntajes cercanos (diferencia pequeña).",
+  ].join(" ");
+
   if (mode === "inspect") {
     return [
       "Eres FreshScan AI, un asistente de inspección visual de frutas y verduras.",
       "Analiza el producto principal sostenido en la mano o en primer plano en esta imagen.",
       "Devuelve máximo 1 objeto en `items` (o 0 si no hay ninguna fruta o verdura visible).",
-      "Estima un puntaje visual de frescura/apariencia (0-100) basado solo en color, uniformidad, brillo, manchas o golpes visibles.",
-      "Incluye exactamente 2 o 3 señales visuales cortas en español en `cues` (ej: 'sin manchas visibles', 'color uniforme', 'piel firme aparente').",
+      rubric,
+      "Incluye exactamente 2 o 3 señales visuales cortas en español en `cues` que justifiquen el puntaje (ej: 'sin manchas visibles', 'color uniforme', 'piel firme aparente').",
       "Usa `box2d` en coordenadas normalizadas de 0 a 1000: [ymin, xmin, ymax, xmax].",
       "Recuerda que esto es únicamente una estimación visual externa; no inventes mediciones de dulzura ni peso interno.",
     ].join(" ");
@@ -93,11 +102,12 @@ function buildPrompt(mode: ScanMode): string {
 
   return [
     "Eres FreshScan AI, un escáner AR en tiempo real de frutas y verduras.",
-    "Detecta hasta 8 frutas o verduras visibles individualmente en la imagen.",
-    "Para cada una devuelve su caja `box2d` normalizada de 0 a 1000 en formato [ymin, xmin, ymax, xmax], un puntaje visual de apariencia/frescura de 0 a 100 y 2 a 3 señales visuales cortas en español en `cues`.",
+    "Detecta hasta 5 frutas o verduras claramente visibles y diferenciables en la imagen (evita duplicar o solapar demasiado las cajas).",
+    rubric,
+    "Para cada una devuelve su caja `box2d` normalizada de 0 a 1000 en formato [ymin, xmin, ymax, xmax], su `score` de frescura visual (0-100) y 2 a 3 señales visuales cortas en español en `cues` que expliquen ese puntaje.",
     "Marca con `isBest: true` únicamente al ejemplar con mayor puntaje visual (el resto en `false`).",
     "Usa `status: 'best'` si detectas al menos 1 producto, o `status: 'searching'` con `items: []` si no hay frutas ni verduras visibles.",
-    "Evalúa solo apariencia visual externa (sin manchas visibles, color uniforme, golpes aparentes, firmeza aparente). No afirmes dulzura ni peso interno real.",
+    "Evalúa solo apariencia visual externa. No afirmes dulzura ni peso interno real.",
   ].join(" ");
 }
 
