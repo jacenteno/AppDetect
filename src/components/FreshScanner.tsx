@@ -387,11 +387,9 @@ export function FreshScanner() {
 
         {/* Top Compact Glassmorphism HUD Pill */}
         <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-col items-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <div className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-2 rounded-full border border-white/15 bg-zinc-950/65 px-3.5 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-            <div className="flex min-w-0 items-center gap-2">
-              <span
-                className={`relative flex h-2.5 w-2.5 shrink-0 items-center justify-center`}
-              >
+          <div className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-2 rounded-full border border-white/15 bg-zinc-950/65 px-3 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
                 {(status === "scanning" || status === "best") && (
                   <span
                     className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
@@ -409,7 +407,7 @@ export function FreshScanner() {
                   }`}
                 />
               </span>
-              <span className="truncate text-xs font-semibold tracking-tight text-white">
+              <span className="whitespace-nowrap text-[11px] font-semibold tracking-tight text-white">
                 {getStatusLabel(status)}
               </span>
               {result?.demo && (
@@ -419,8 +417,11 @@ export function FreshScanner() {
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200">
-              <span>{scannedTotal} escaneados</span>
+            <div className="flex shrink-0 items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-[10px] font-medium whitespace-nowrap text-zinc-200">
+              <span>
+                {scannedTotal}
+                <span className="hidden min-[400px]:inline"> escaneados</span>
+              </span>
               <span className="text-zinc-500">·</span>
               <span
                 className={
@@ -438,7 +439,7 @@ export function FreshScanner() {
 
           {/* Product Category Micro-Chip */}
           {result?.productType && (
-            <div className="mt-2 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/50 px-3 py-1 text-[11px] text-zinc-200 backdrop-blur-md">
+            <div className="mt-2 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/55 px-3 py-1 text-[11px] text-zinc-200 backdrop-blur-md">
               <Sparkles className="h-3 w-3 text-emerald-300" />
               <span>{result.productType}</span>
               {uploadedPreviewUrl && (
@@ -450,6 +451,13 @@ export function FreshScanner() {
                   Cámara
                 </button>
               )}
+            </div>
+          )}
+
+          {/* Clear DEMO warning banner */}
+          {result?.demo && (
+            <div className="mt-1.5 rounded-full border border-cyan-400/30 bg-zinc-950/75 px-3 py-1 text-[10px] text-cyan-100/90 backdrop-blur-md">
+              Modo simulación · Falta <code className="font-mono text-cyan-300">GEMINI_API_KEY</code> en Vercel
             </div>
           )}
 

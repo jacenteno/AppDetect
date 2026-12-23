@@ -204,7 +204,14 @@ export function ScannerCanvas({
 
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      ctx.clearRect(0, 0, width, height);
+      const dpr = width > 0 ? canvas.width / width : 1;
+
+      // Always reset transform & clear full backing store cleanly (fixes iOS Safari tile artifacts)
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = "transparent";
 
       // Horizontal cyan/green scanning beam during analysis
       if (scanningRef.current) {
@@ -234,11 +241,18 @@ export function ScannerCanvas({
         lineGrad.addColorStop(0.8, "rgba(34, 211, 238, 0.85)");
         lineGrad.addColorStop(1, "rgba(34, 211, 238, 0)");
 
+        // Soft layered beam glow (no shadowBlur — avoids iOS WebKit tile bugs)
         ctx.save();
-        ctx.shadowColor = "rgba(52, 245, 163, 0.9)";
-        ctx.shadowBlur = 16;
         ctx.strokeStyle = lineGrad;
-        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(0, beamY);
+        ctx.lineTo(width, beamY);
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(0, beamY);
         ctx.lineTo(width, beamY);
@@ -295,13 +309,20 @@ export function ScannerCanvas({
         ctx.fillStyle = tone.fill;
         ctx.fill();
 
-        // Outer soft glow contour
+        // Outer soft layered glow contour (no shadowBlur — 100% safe on iOS Safari)
         ctx.save();
-        ctx.shadowColor = tone.glow;
-        ctx.shadowBlur = t.isBest ? 18 + pulse * 10 : isSelected ? 16 : 8;
-        ctx.strokeStyle = tone.stroke;
-        ctx.lineWidth = t.isBest || isSelected ? 2.4 : 1.5;
         roundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, cornerRadius);
+        ctx.strokeStyle = tone.stroke;
+        ctx.globalAlpha = (t.isBest ? 0.14 + pulse * 0.08 : isSelected ? 0.14 : 0.08) * Math.max(0, Math.min(1, t.opacity));
+        ctx.lineWidth = t.isBest ? 10 : 7;
+        ctx.stroke();
+
+        ctx.globalAlpha = (t.isBest ? 0.28 + pulse * 0.12 : isSelected ? 0.24 : 0.15) * Math.max(0, Math.min(1, t.opacity));
+        ctx.lineWidth = t.isBest ? 5 : 4;
+        ctx.stroke();
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, t.opacity));
+        ctx.lineWidth = t.isBest || isSelected ? 2.4 : 1.6;
         ctx.stroke();
         ctx.restore();
 
@@ -328,12 +349,14 @@ export function ScannerCanvas({
           const pillY = rect.y > 108 ? rect.y - pillH - 8 : rect.y + 10;
 
           ctx.save();
-          ctx.shadowColor = tone.glow;
-          ctx.shadowBlur = 12;
           roundedRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
           ctx.fillStyle = tone.badgeBg;
           ctx.fill();
           ctx.strokeStyle = tone.stroke;
+          ctx.globalAlpha = (0.3 + pulse * 0.15) * Math.max(0, Math.min(1, t.opacity));
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.globalAlpha = Math.max(0, Math.min(1, t.opacity));
           ctx.lineWidth = 1.4;
           ctx.stroke();
           ctx.restore();
